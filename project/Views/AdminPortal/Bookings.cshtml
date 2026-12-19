@@ -1,0 +1,99 @@
+@model IEnumerable<project.Models.Booking>
+
+@{
+    ViewData["Title"] = "Manage Bookings";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Manage Bookings</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary fw-bold">Back to Dashboard</a>
+    </div>
+
+    <div class="card card-premium border-0 p-4">
+        <div class="table-responsive">
+            <table class="table table-hover table-premium mb-0">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Appointment</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Booked On</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No bookings found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@item.User?.FullName</div>
+                                    <small class="text-muted">@item.User?.Email</small>
+                                </td>
+                                <td>
+                                    <span class="fw-bold">@item.Appointment?.Title</span><br />
+                                    <small class="text-muted">@item.Appointment?.Category?.Name</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fa-regular fa-calendar text-primary me-1"></i> @item.Appointment?.Date.ToShortDateString()
+                                        <i class="fa-regular fa-clock text-primary ms-2 me-1"></i> @item.Appointment?.Time.ToString("hh:mm tt")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                    else if (item.Status == "Confirmed")
+                                    {
+                                        <span class="badge bg-success">Confirmed</span>
+                                    }
+                                    else if (item.Status == "Cancelled")
+                                    {
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    }
+                                    else if (item.Status == "Rejected")
+                                    {
+                                        <span class="badge bg-dark">Rejected</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@item.BookingDate.ToShortDateString()</td>
+                                <td class="text-end">
+                                    <div class="btn-group">
+                                        @if (item.Status == "Pending")
+                                        {
+                                            <form asp-action="UpdateBookingStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="bookingId" value="@item.Id" />
+                                                <input type="hidden" name="status" value="Confirmed" />
+                                                <button type="submit" class="btn btn-sm btn-success fw-bold" title="Confirm"><i class="fa-solid fa-check"></i></button>
+                                            </form>
+                                            <form asp-action="UpdateBookingStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="bookingId" value="@item.Id" />
+                                                <input type="hidden" name="status" value="Rejected" />
+                                                <button type="submit" class="btn btn-sm btn-warning fw-bold text-dark" title="Reject"><i class="fa-solid fa-xmark"></i></button>
+                                            </form>
+                                        }
+                                        <form asp-action="DeleteBooking" method="post" class="d-inline ms-1" onsubmit="return confirm('Are you sure you want to delete this booking?');">
+                                            <input type="hidden" name="bookingId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger fw-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

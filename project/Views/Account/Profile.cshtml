@@ -1,0 +1,284 @@
+@model project.Models.ApplicationUser
+@{
+    Layout = ViewData["Layout"]?.ToString() ?? "_Layout";
+    ViewData["Title"] = "My Profile";
+    var upcoming = ViewBag.UpcomingBookings as List<project.Models.Booking> ?? new List<project.Models.Booking>();
+    var completed = ViewBag.CompletedBookings as List<project.Models.Booking> ?? new List<project.Models.Booking>();
+    var cancelled = ViewBag.CancelledBookings as List<project.Models.Booking> ?? new List<project.Models.Booking>();
+}
+
+<div class="bg-gradient-primary text-white py-5 mb-5 shadow-sm">
+    <div class="container">
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="position-relative profile-avatar-group">
+                <img src="@(!string.IsNullOrEmpty(Model.ProfileImage) ? Model.ProfileImage : "/images/default-avatar.png")" 
+                     alt="Profile" class="rounded-circle border border-4 border-white shadow-lg" 
+                     style="width: 150px; height: 150px; object-fit: cover;">
+                <button type="button" class="btn btn-light btn-sm rounded-circle position-absolute bottom-0 end-0 shadow" 
+                        data-bs-toggle="modal" data-bs-target="#uploadImageModal">
+                    <i class="fa-solid fa-camera"></i>
+                </button>
+            </div>
+            <div class="flex-grow-1">
+                <h1 class="display-5 fw-bold mb-1">@Model.FullName</h1>
+                <p class="lead text-white-50 mb-2"><i class="fa-solid fa-envelope me-2"></i>@Model.Email</p>
+                <div class="d-flex gap-2">
+                    <span class="badge bg-white bg-opacity-25 rounded-pill px-3">@Model.JobProfession</span>
+                    <span class="badge bg-white bg-opacity-25 rounded-pill px-3">@Model.UniversityName</span>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-white fw-bold rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                    <i class="fa-solid fa-pen-to-square me-2"></i>Edit Profile
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+                <div class="stat-icon-circle bg-primary-subtle text-primary mb-3 mx-auto">
+                    <i class="fa-solid fa-calendar-check fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-0">@ViewBag.TotalBookings</h3>
+                <p class="text-muted small mb-0">Total Bookings</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+                <div class="stat-icon-circle bg-success-subtle text-success mb-3 mx-auto">
+                    <i class="fa-solid fa-clock fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-0">@upcoming.Count</h3>
+                <p class="text-muted small mb-0">Upcoming Slots</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+                <div class="stat-icon-circle bg-info-subtle text-info mb-3 mx-auto">
+                    <i class="fa-solid fa-heart fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-truncate px-2" style="max-width:100%;">@ViewBag.FavCategory</h3>
+                <p class="text-muted small mb-0">Favorite Category</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+                <div class="stat-icon-circle bg-warning-subtle text-warning mb-3 mx-auto">
+                    <i class="fa-solid fa-bell fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-0">@Model.Notifications.Count(n => !n.IsRead)</h3>
+                <p class="text-muted small mb-0">Unread Alerts</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <!-- History Tabs -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-white border-0 p-0">
+                    <ul class="nav nav-tabs nav-fill profile-tabs" id="historyTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active py-3 fw-bold" data-bs-toggle="tab" data-bs-target="#upcomingTab">Upcoming</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link py-3 fw-bold" data-bs-toggle="tab" data-bs-target="#completedTab">Completed</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link py-3 fw-bold" data-bs-toggle="tab" data-bs-target="#cancelledTab">Cancelled</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body p-4">
+                    <div class="tab-content">
+                        <!-- Upcoming -->
+                        <div class="tab-pane fade show active" id="upcomingTab">
+                            @if (!upcoming.Any()) { <p class="text-center py-4 text-muted">No upcoming appointments.</p> }
+                            else {
+                                foreach (var b in upcoming) {
+                                    <div class="d-flex align-items-center gap-3 p-3 border rounded-4 mb-3 transition-all hover-light">
+                                        <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3">
+                                            <i class="fa-solid fa-calendar-day fa-xl"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="fw-bold mb-1">@b.Appointment?.Title</h6>
+                                            <small class="text-muted d-block"><i class="fa-regular fa-clock me-1"></i>@b.Appointment?.Date.ToShortDateString() @@ @b.Appointment?.Time.ToString("hh:mm tt")</small>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3">Confirmed</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <!-- Completed -->
+                        <div class="tab-pane fade" id="completedTab">
+                            @if (!completed.Any()) { <p class="text-center py-4 text-muted">No completed appointments yet.</p> }
+                            else {
+                                foreach (var b in completed) {
+                                    <div class="d-flex align-items-center gap-3 p-3 border rounded-4 mb-3 opacity-75">
+                                        <div class="bg-secondary bg-opacity-10 text-secondary p-3 rounded-3">
+                                            <i class="fa-solid fa-check-double fa-xl"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="fw-bold mb-1">@b.Appointment?.Title</h6>
+                                            <small class="text-muted">Completed on @b.Appointment?.Date.ToShortDateString()</small>
+                                        </div>
+                                        <span class="badge bg-light text-dark border rounded-pill px-3">Done</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <!-- Cancelled -->
+                        <div class="tab-pane fade" id="cancelledTab">
+                             @if (!cancelled.Any()) { <p class="text-center py-4 text-muted">No cancelled history.</p> }
+                            else {
+                                foreach (var b in cancelled) {
+                                    <div class="d-flex align-items-center gap-3 p-3 border rounded-4 mb-3 opacity-75">
+                                        <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-3">
+                                            <i class="fa-solid fa-xmark fa-xl"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="fw-bold mb-1">@b.Appointment?.Title</h6>
+                                            <small class="text-muted">Cancelled Slot</small>
+                                        </div>
+                                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3">@b.Status</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Settings Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-4">Account Security</h5>
+                <button class="btn btn-outline-primary w-100 rounded-pill mb-3 fw-bold" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                    <i class="fa-solid fa-key me-2"></i>Change Password
+                </button>
+                <div class="alert alert-info border-0 rounded-4 small mb-0">
+                    <i class="fa-solid fa-circle-info me-2"></i>Keep your credentials secure to protect your bookings.
+                </div>
+            </div>
+
+            <!-- Contact Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-4">Contact Information</h5>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="fa-solid fa-phone text-primary mt-1"></i>
+                    <div>
+                        <small class="text-muted d-block">Phone Number</small>
+                        <span class="fw-bold">@(!string.IsNullOrEmpty(Model.PhoneNumber) ? Model.PhoneNumber : "Not set")</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <i class="fa-solid fa-location-dot text-primary mt-1"></i>
+                    <div>
+                        <small class="text-muted d-block">University / Org</small>
+                        <span class="fw-bold">@Model.UniversityName</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Upload Image -->
+<div class="modal fade" id="uploadImageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Update Profile Picture</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UploadProfileImage" method="post" enctype="multipart/form-data">
+                <div class="modal-body p-4">
+                    <input type="file" name="profileImage" class="form-control" accept="image/*" required>
+                    <small class="text-muted mt-2 d-block">Maximum size 2MB. Format: JPG, PNG, WebP.</small>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4 w-100">Upload Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit Profile -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Edit Basic Info</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpdateProfile" method="post">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Full Name</label>
+                        <input type="text" name="fullName" value="@Model.FullName" class="form-control rounded-3" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Phone Number</label>
+                        <input type="text" name="phoneNumber" value="@Model.PhoneNumber" class="form-control rounded-3">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Job Profession</label>
+                        <input type="text" name="jobProfession" value="@Model.JobProfession" class="form-control rounded-3">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">University / Organization</label>
+                        <input type="text" name="universityName" value="@Model.UniversityName" class="form-control rounded-3">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4 w-100">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Change Password -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Security Update</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="ChangePassword" method="post">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Current Password</label>
+                        <input type="password" name="currentPassword" class="form-control rounded-3" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">New Password</label>
+                        <input type="password" name="newPassword" class="form-control rounded-3" required minlength="6">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4 w-100">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+    .btn-white { background: white; color: #4f46e5; border: none; }
+    .btn-white:hover { background: #f8f9fa; }
+    .stat-icon-circle { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+    .profile-tabs .nav-link { color: #64748b; border: none; border-bottom: 3px solid transparent; transition: all 0.3s; }
+    .profile-tabs .nav-link.active { color: #4f46e5; border-bottom-color: #4f46e5; background: none; }
+    .hover-light:hover { background-color: #f8fafc; cursor: default; }
+    .transition-all { transition: all 0.2s ease-in-out; }
+</style>

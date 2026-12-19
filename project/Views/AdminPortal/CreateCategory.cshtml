@@ -1,0 +1,143 @@
+@model project.Models.Category
+@{
+    ViewData["Title"] = "Create Category";
+}
+
+<div class="bg-gradient-admin text-white py-4 mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="mb-0 fw-bold"><i class="fa-solid fa-plus-circle me-2"></i>Create Category</h2>
+            <p class="mb-0 text-white-50 small">Add a new appointment category</p>
+        </div>
+        <a asp-action="Categories" class="btn btn-outline-light fw-bold">
+            <i class="fa-solid fa-arrow-left me-2"></i>Back
+        </a>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <form asp-action="CreateCategory" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="Name" class="form-label fw-bold">Category Name <span class="text-danger">*</span></label>
+                        <input asp-for="Name" class="form-control form-control-lg rounded-3" placeholder="e.g. Medical, Fitness..." />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label fw-bold">Description</label>
+                        <textarea asp-for="Description" class="form-control rounded-3" rows="3"
+                                  placeholder="Brief description of this category..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-7">
+                            <label asp-for="IconClass" class="form-label fw-bold">Font Awesome Icon Class</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light" id="iconPreview"><i class="fa-solid fa-tag"></i></span>
+                                <input asp-for="IconClass" id="iconInput" class="form-control rounded-end"
+                                       placeholder="fa-solid fa-stethoscope" />
+                            </div>
+                            <small class="text-muted">e.g. <code>fa-solid fa-stethoscope</code>, <code>fa-solid fa-dumbbell</code></small>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="ColorHex" class="form-label fw-bold">Accent Colour</label>
+                            <div class="input-group">
+                                <input type="color" asp-for="ColorHex" class="form-control form-control-color rounded-start"
+                                       value="#6366f1" title="Pick accent colour" style="max-width:56px;" />
+                                <input type="text" id="colorText" class="form-control rounded-end" value="#6366f1"
+                                       placeholder="#6366f1" maxlength="7" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Category Image / Icon <span class="text-muted fw-normal">(optional)</span></label>
+                        <div class="upload-zone rounded-3 p-4 text-center border border-dashed" id="uploadZone">
+                            <i class="fa-solid fa-cloud-arrow-up fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-2 small">Drag & drop or click to upload</p>
+                            <input type="file" name="imageFile" id="imageFile" accept="image/*" class="d-none" />
+                            <label for="imageFile" class="btn btn-outline-primary btn-sm fw-bold">Choose Image</label>
+                            <div id="imagePreviewWrap" class="mt-3 d-none">
+                                <img id="imagePreview" src="#" alt="Preview" class="rounded-3 shadow-sm" style="max-height:120px; object-fit:cover;" />
+                            </div>
+                        </div>
+                        <small class="text-muted">PNG, JPG, SVG — max 2 MB. Leave empty to use the icon class instead.</small>
+                    </div>
+
+                    <div class="mb-4 d-flex align-items-center gap-3">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                            <label asp-for="IsActive" class="form-check-label fw-bold">Active</label>
+                        </div>
+                        <small class="text-muted">Inactive categories are hidden from users.</small>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary fw-bold px-5 rounded-pill">
+                            <i class="fa-solid fa-check me-2"></i>Create Category
+                        </button>
+                        <a asp-action="Categories" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-admin { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); }
+    .border-dashed { border-style: dashed !important; border-color: #cbd5e1 !important; }
+    .upload-zone { background: #f8fafc; cursor: pointer; transition: background 0.2s; }
+    .upload-zone:hover { background: #f0f4ff; }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Icon live preview
+        const iconInput = document.getElementById('iconInput');
+        const iconPreview = document.getElementById('iconPreview');
+        iconInput?.addEventListener('input', () => {
+            iconPreview.innerHTML = `<i class="${iconInput.value}"></i>`;
+        });
+
+        // Colour sync
+        const colorPicker = document.querySelector('input[type="color"]');
+        const colorText = document.getElementById('colorText');
+        colorPicker?.addEventListener('input', () => { colorText.value = colorPicker.value; });
+        colorText?.addEventListener('input', () => {
+            if (/^#[0-9A-Fa-f]{6}$/.test(colorText.value)) colorPicker.value = colorText.value;
+        });
+
+        // Image preview
+        const imageFile = document.getElementById('imageFile');
+        imageFile?.addEventListener('change', () => {
+            const file = imageFile.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewWrap').classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Drag-and-drop
+        const zone = document.getElementById('uploadZone');
+        zone?.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('bg-primary', 'bg-opacity-10'); });
+        zone?.addEventListener('dragleave', () => zone.classList.remove('bg-primary', 'bg-opacity-10'));
+        zone?.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('bg-primary', 'bg-opacity-10');
+            imageFile.files = e.dataTransfer.files;
+            imageFile.dispatchEvent(new Event('change'));
+        });
+    </script>
+}

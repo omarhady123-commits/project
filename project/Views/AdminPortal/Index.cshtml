@@ -1,0 +1,185 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Overview";
+    var totalUsers = ViewBag.TotalUsers ?? 0;
+    var totalBookings = ViewBag.TotalBookings ?? 0;
+    var totalAppointments = ViewBag.TotalAppointments ?? 0;
+    var fullyBookedCount = ViewBag.FullyBookedCount ?? 0;
+    var recentBookings = ViewBag.RecentBookings as IEnumerable<project.Models.Booking>;
+    var recentUsers = ViewBag.RecentUsers as IEnumerable<project.Models.ApplicationUser>;
+}
+
+<div class="row g-4 mb-4">
+    <!-- Stat Cards -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="p-3 bg-primary-subtle text-primary rounded-4">
+                    <i class="fa-solid fa-users fa-xl"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold mb-1">@totalUsers</h3>
+            <p class="text-muted small mb-0">Total Clients</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="p-3 bg-success-subtle text-success rounded-4">
+                    <i class="fa-solid fa-calendar-check fa-xl"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold mb-1">@totalBookings</h3>
+            <p class="text-muted small mb-0">Bookings Managed</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="p-3 bg-info-subtle text-info rounded-4">
+                    <i class="fa-solid fa-layer-group fa-xl"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold mb-1">@ViewBag.TotalCategories</h3>
+            <p class="text-muted small mb-0">Service Categories</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-start border-4 border-warning">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="p-3 bg-warning-subtle text-warning rounded-4">
+                    <i class="fa-solid fa-hourglass-half fa-xl"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold mb-1">@ViewBag.TotalWaitlist</h3>
+            <p class="text-muted small mb-0">Waiting Clients</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h5 class="fw-bold mb-4">Weekly Booking Trends</h5>
+            <div style="height: 300px;">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Recent Activity</h5>
+                <a asp-action="Bookings" class="btn btn-link btn-sm text-decoration-none fw-bold">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="text-muted small">
+                            <th>Client</th>
+                            <th>Service</th>
+                            <th>Status</th>
+                            <th class="text-end">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (recentBookings != null)
+                        {
+                            foreach (var b in recentBookings)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@b.User?.FullName</div>
+                                        <small class="text-muted">@b.User?.Email</small>
+                                    </td>
+                                    <td>@b.Appointment?.Title</td>
+                                    <td><span class="badge @(b.Status == "Confirmed" ? "bg-success" : "bg-warning text-dark") rounded-pill">@b.Status</span></td>
+                                    <td class="text-end text-muted small">@b.BookingDate.ToString("MMM dd")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h5 class="fw-bold mb-4">Service Distribution</h5>
+            <div style="height: 250px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h5 class="fw-bold mb-4">Quick Links</h5>
+            <div class="d-grid gap-3">
+                <a asp-action="CreateAppointment" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">
+                    <i class="fa-solid fa-plus me-2"></i>New Appointment
+                </a>
+                <a asp-action="CreateCategory" class="btn btn-outline-primary rounded-pill py-3 fw-bold">
+                    <i class="fa-solid fa-tag me-2"></i>New Category
+                </a>
+                <hr class="my-2">
+                <div class="alert alert-info border-0 rounded-4 mb-0 small">
+                    <i class="fa-solid fa-lightbulb me-2"></i>
+                    <strong>Pro Tip:</strong> Toggle appointment availability to temporarily hide slots from users.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.TrendLabels)),
+                datasets: [{
+                    label: 'Bookings',
+                    data: @Html.Raw(Json.Serialize(ViewBag.TrendData)),
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+
+        const catCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.ChartLabels)),
+                datasets: [{
+                    data: @Html.Raw(Json.Serialize(ViewBag.ChartData)),
+                    backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }
+            }
+        });
+    </script>
+}
+
+<style>
+    .bg-primary-subtle { background-color: #e0e7ff; color: #4f46e5; }
+    .bg-success-subtle { background-color: #dcfce7; color: #166534; }
+    .bg-info-subtle { background-color: #e0f2fe; color: #0369a1; }
+    .bg-warning-subtle { background-color: #fef3c7; color: #92400e; }
+    .btn-primary { background-color: #4f46e5; border-color: #4f46e5; }
+    .btn-outline-primary { color: #4f46e5; border-color: #4f46e5; }
+    .text-primary { color: #4f46e5 !important; }
+</style>

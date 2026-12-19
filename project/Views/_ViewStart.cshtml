@@ -1,0 +1,15 @@
+@{
+    var controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+    if (controller == "AdminPortal")
+    {
+        Layout = "_AdminLayout";
+    }
+    else if (controller == "UserDashboard")
+    {
+        Layout = "_UserLayout";
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
+}

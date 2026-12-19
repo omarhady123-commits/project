@@ -1,0 +1,113 @@
+@model IEnumerable<project.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Appointments";
+    var categories = ViewBag.Categories as IEnumerable<project.Models.Category>;
+}
+
+<div class="bg-primary text-white py-5 mb-5" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold">Available Appointments</h1>
+        <p class="lead mb-0">Browse and book your desired slots.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row mb-5">
+        <div class="col-md-8 mx-auto">
+            <form method="get" asp-action="Appointments" class="card card-premium p-3 border-0">
+                <div class="row g-2">
+                    <div class="col-md-5">
+                        <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-lg" placeholder="Search by title or description..." />
+                    </div>
+                    <div class="col-md-4">
+                        <select name="categoryId" class="form-select form-select-lg">
+                            <option value="">All Categories</option>
+                            @if (categories != null)
+                            {
+                                foreach (var cat in categories)
+                                {
+                                    if (ViewBag.CategoryId != null && ViewBag.CategoryId == cat.Id)
+                                    {
+                                        <option value="@cat.Id" selected>@cat.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@cat.Id">@cat.Name</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-lg w-100"><i class="fa-solid fa-magnifying-glass me-2"></i>Filter</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-calendar-xmark fa-4x text-muted mb-3"></i>
+                <h3 class="text-muted">No appointments found.</h3>
+                <p>Try adjusting your search filters.</p>
+            </div>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="card card-premium h-100 border-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-secondary">@item.Category?.Name</span>
+                                <h5 class="text-primary mb-0 fw-bold">$@item.Price.ToString("0.00")</h5>
+                            </div>
+                            <a asp-action="AppointmentDetails" asp-route-id="@item.Id" class="text-decoration-none">
+                                <h4 class="card-title fw-bold text-dark">@item.Title</h4>
+                            </a>
+                            <p class="card-text text-muted small mb-4" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">@item.Description</p>
+                            
+                            <ul class="list-unstyled mb-4">
+                                <li class="mb-2"><i class="fa-regular fa-calendar text-primary me-2"></i> @item.Date.ToShortDateString()</li>
+                                <li class="mb-2"><i class="fa-regular fa-clock text-primary me-2"></i> @item.Time.ToString("hh:mm tt")</li>
+                                <li><i class="fa-solid fa-hourglass-half text-primary me-2"></i> @item.DurationMinutes mins</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-white border-top-0 p-4 pt-0">
+                            @{
+                                var currentBookings = item.Bookings?.Count(b => b.Status != "Cancelled" && b.Status != "Rejected") ?? 0;
+                                var isFull = currentBookings >= item.MaxBookings;
+                                var isPast = item.Date.ToDateTime(item.Time) < DateTime.Now;
+                            }
+                            
+                            <a asp-action="AppointmentDetails" asp-route-id="@item.Id" class="btn btn-outline-primary w-100 btn-lg rounded-3 fw-bold mb-2">
+                                <i class="fa-solid fa-circle-info me-2"></i>View Details
+                            </a>
+
+                            @if (isPast)
+                            {
+                                <button class="btn btn-secondary w-100 btn-lg rounded-3 fw-bold" disabled>Past</button>
+                            }
+                            else if (isFull)
+                            {
+                                <button class="btn btn-danger w-100 btn-lg rounded-3 fw-bold" disabled>Fully Booked</button>
+                            }
+                            else
+                            {
+                                <form asp-controller="Booking" asp-action="BookAppointment" method="post">
+                                    <input type="hidden" name="appointmentId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-primary w-100 btn-lg rounded-3 fw-bold">Quick Book</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

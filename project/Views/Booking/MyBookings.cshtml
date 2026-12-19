@@ -1,0 +1,89 @@
+@model IEnumerable<project.Models.Booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="fw-bold mb-4">My Bookings</h2>
+            
+            <div class="card card-premium border-0 p-4">
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-calendar-xmark fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">You have no bookings yet.</h4>
+                        <p>Head over to the appointments page to schedule your first session.</p>
+                        <a asp-controller="Home" asp-action="Appointments" class="btn btn-primary fw-bold mt-2">Browse Appointments</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-premium mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Appointment</th>
+                                    <th>Category</th>
+                                    <th>Date & Time</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td><span class="fw-bold">@item.Appointment?.Title</span></td>
+                                        <td><span class="badge bg-secondary">@item.Appointment?.Category?.Name</span></td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">
+                                                <i class="fa-regular fa-calendar text-primary me-1"></i> @item.Appointment?.Date.ToShortDateString()
+                                                <i class="fa-regular fa-clock text-primary ms-2 me-1"></i> @item.Appointment?.Time.ToString("hh:mm tt")
+                                            </span>
+                                        </td>
+                                        <td><span class="fw-bold text-success">$@item.Appointment?.Price.ToString("0.00")</span></td>
+                                        <td>
+                                            @if (item.Status == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            }
+                                            else if (item.Status == "Confirmed")
+                                            {
+                                                <span class="badge bg-success">Confirmed</span>
+                                            }
+                                            else if (item.Status == "Cancelled")
+                                            {
+                                                <span class="badge bg-danger">Cancelled</span>
+                                            }
+                                            else if (item.Status == "Rejected")
+                                            {
+                                                <span class="badge bg-dark">Rejected</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            @if (item.Status == "Pending" || item.Status == "Confirmed")
+                                            {
+                                                <form asp-action="CancelBooking" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                                    <input type="hidden" name="bookingId" value="@item.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-danger fw-bold">Cancel</button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">No actions available</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

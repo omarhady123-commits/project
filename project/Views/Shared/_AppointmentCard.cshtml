@@ -1,0 +1,153 @@
+@model project.Models.Appointment
+@{
+    var currentBookings = Model.Bookings?.Count(b => b.Status != "Cancelled" && b.Status != "Rejected") ?? 0;
+    var remaining = Model.MaxBookings - currentBookings;
+    var isFull = remaining <= 0;
+    var isPast = Model.Date.ToDateTime(Model.Time) < DateTime.Now;
+    var isVeryClose = !isPast && Model.Date.ToDateTime(Model.Time) <= DateTime.Now.AddDays(1);
+
+    var userWaitlistAppointmentIds = ViewBag.UserWaitlistAppointmentIds as HashSet<int> ?? new HashSet<int>();
+    var waitlistIdMap = ViewBag.WaitlistIdMap as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var isOnWaitlist = userWaitlistAppointmentIds.Contains(Model.Id);
+    
+    string cardClass = "border-success";
+    string textClass = "text-success";
+    string badgeText = "Available";
+    string badgeClass = "bg-success";
+    string progressClass = "bg-success";
+
+    if (!Model.IsAvailable || isPast || Model.Status == "Completed" || Model.Status == "Cancelled")
+    {
+        cardClass = "border-secondary opacity-75";
+        textClass = "text-secondary";
+        badgeText = isPast ? "Ended" : "Unavailable";
+        badgeClass = "bg-secondary";
+        progressClass = "bg-secondary";
+    }
+    else if (isFull)
+    {
+        cardClass = "border-danger shadow-danger";
+        textClass = "text-danger";
+        badgeText = "Fully Booked";
+        badgeClass = "bg-danger";
+        progressClass = "bg-danger";
+    }
+    else if (remaining <= 2 || isVeryClose)
+    {
+        cardClass = "border-danger";
+        textClass = "text-danger";
+        badgeText = "Closing Soon";
+        badgeClass = "bg-danger";
+        progressClass = "bg-danger";
+    }
+    else if (remaining <= 5)
+    {
+        cardClass = "border-warning";
+        textClass = "text-warning";
+        badgeText = "Filling Fast";
+        badgeClass = "bg-warning text-dark";
+        progressClass = "bg-warning";
+    }
+
+    double fillPercent = (double)currentBookings / Model.MaxBookings * 100;
+}
+
+<div class="col-md-6 col-lg-4">
+    <div class="card h-100 border-top border-4 @cardClass rounded-4 shadow-sm hover-lift transition-all appointment-card">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge @badgeClass rounded-pill px-3">@badgeText</span>
+                <div class="d-flex align-items-center">
+                    @if (!string.IsNullOrEmpty(Model.Category?.ImagePath))
+                    {
+                        <img src="@Model.Category.ImagePath" alt="@Model.Category.Name" class="rounded-circle me-1" style="width: 20px; height: 20px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <i class="@(Model.Category?.IconClass ?? "fa-solid fa-tag") text-muted me-1 small"></i>
+                    }
+                    <span class="text-muted small fw-bold">@Model.Category?.Name</span>
+                </div>
+            </div>
+            <h5 class="card-title fw-bold mb-2">@Model.Title</h5>
+            <p class="card-text text-muted small mb-3 text-truncate-2">@Model.Description</p>
+            
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Occupancy</span>
+                    <span class="fw-bold @textClass">@currentBookings / @Model.MaxBookings</span>
+                </div>
+                <div class="progress rounded-pill" style="height: 6px;">
+                    <div class="progress-bar @progressClass" role="progressbar" style="width: @fillPercent%" aria-valuenow="@fillPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-2 mb-4">
+                <div class="d-flex align-items-center small text-dark">
+                    <i class="fa-regular fa-calendar text-primary me-2 w-20"></i>
+                    <span>@Model.Date.ToShortDateString()</span>
+                </div>
+                <div class="d-flex align-items-center small text-dark">
+                    <i class="fa-regular fa-clock text-primary me-2 w-20"></i>
+                    <span>@Model.Time.ToString("hh:mm tt") (@Model.DurationMinutes min)</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+                <span class="h5 fw-bold text-primary mb-0">$@Model.Price.ToString("0.00")</span>
+                
+                @if (isPast || !Model.IsAvailable)
+                {
+                    <button class="btn btn-secondary btn-sm rounded-pill px-4 fw-bold" disabled>Unavailable</button>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="AdminPortal" asp-action="EditAppointment" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-gear me-1"></i>Manage
+                    </a>
+                }
+                else if (isFull)
+                {
+                    @if (isOnWaitlist)
+                    {
+                        <form asp-controller="Booking" asp-action="LeaveWaitlist" method="post">
+                            <input type="hidden" name="waitlistId" value="@(waitlistIdMap.ContainsKey(Model.Id) ? waitlistIdMap[Model.Id] : 0)" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-4 fw-bold">
+                                <i class="fa-solid fa-user-minus me-1"></i>Leave Waitlist
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-controller="Booking" asp-action="JoinWaitlist" method="post">
+                            <input type="hidden" name="appointmentId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-warning btn-sm rounded-pill px-4 fw-bold shadow-sm">
+                                <i class="fa-solid fa-hourglass-half me-1"></i>Join Waitlist
+                            </button>
+                        </form>
+                    }
+                }
+                else
+                {
+                    <form asp-controller="Booking" asp-action="BookAppointment" method="post">
+                        <input type="hidden" name="appointmentId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm">Book Now</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .appointment-card { transition: all 0.3s ease; }
+    .appointment-card:hover { transform: translateY(-5px); box-shadow: 0 1rem 3rem rgba(0,0,0,0.1) !important; }
+    .shadow-danger { box-shadow: 0 0.5rem 1rem rgba(220, 53, 69, 0.15) !important; }
+    .text-truncate-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .w-20 { width: 20px; text-align: center; }
+</style>

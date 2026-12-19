@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Admin Registration";
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card card-premium p-4 border-0">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">Admin Registration</h2>
+                    <p class="text-muted">Create a new administrator account for the platform.</p>
+                </div>
+                <form asp-action="AdminRegister" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Full Name</label>
+                            <input name="fullName" type="text" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email Address</label>
+                            <input name="email" type="email" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Password</label>
+                            <input name="password" type="password" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Phone Number</label>
+                            <input name="phoneNumber" type="tel" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Age</label>
+                            <input name="age" type="number" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Job / Profession</label>
+                            <input name="jobProfession" type="text" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">University</label>
+                            <input name="universityName" type="text" class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-danger">Admin Secret Key</label>
+                            <input name="adminSecret" type="password" class="form-control border-danger" required placeholder="Enter the platform secret key" />
+                            <small class="text-danger">Required for administrator authorization.</small>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mt-3">Complete Setup</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

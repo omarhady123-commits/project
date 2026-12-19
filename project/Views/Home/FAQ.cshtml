@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "FAQ";
+}
+<div class="bg-light py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold">Frequently Asked Questions</h1>
+    </div>
+</div>
+<div class="container mb-5">
+    <div class="accordion" id="faqAccordion">
+        <div class="accordion-item border-0 card-premium mb-3">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-toggle="target="#faq1">
+                    How do I book an appointment?
+                </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted">
+                    Simply navigate to the Appointments page, find a suitable slot, and click 'Book Now'. You will need an account to complete the booking.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item border-0 card-premium mb-3">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-toggle="target="#faq2">
+                    Can I cancel my booking?
+                </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted">
+                    Yes, you can cancel your booking from your personal Dashboard under 'My Bookings'.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

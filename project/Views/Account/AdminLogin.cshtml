@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Admin Sign In";
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card card-premium p-4 border-0">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">Admin Sign In</h2>
+                    <p class="text-muted">Access the administration panel</p>
+                </div>
+                <form asp-action="AdminLogin" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Admin Email</label>
+                        <input name="email" type="email" class="form-control form-control-lg" required />
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Password</label>
+                        <input name="password" type="password" class="form-control form-control-lg" required />
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="rememberMe" class="form-check-input" value="true" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">Remember me</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">Sign In</button>
+                </form>
+                <div class="mt-4 text-center">
+                    <p class="mb-0 small text-muted">Registering a new admin? <a asp-action="AdminRegister" class="text-decoration-none">Click here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

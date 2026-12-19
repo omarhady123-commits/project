@@ -1,0 +1,188 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SaaS Booking Platform</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chatbot.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-premium sticky-top">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-calendar-check me-2"></i>Bookly
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Category" ? "active" : "")" asp-controller="Category" asp-action="Index">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Services" ? "active" : "")" asp-controller="Home" asp-action="Services">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Appointments" ? "active" : "")" asp-controller="Home" asp-action="Appointments">Appointments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Contact" ? "active" : "")" asp-controller="Home" asp-action="Contact">Contact</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        var user = await UserManager.GetUserAsync(User);
+                        if (user != null)
+                        {
+                            var roles = await UserManager.GetRolesAsync(user);
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle fw-bold text-primary" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown">
+                                    <img src="@(!string.IsNullOrEmpty(user.ProfileImage) ? user.ProfileImage : "/images/default-avatar.png")" alt="Avatar" class="rounded-circle me-1" style="width: 25px; height: 25px; object-fit: cover;" />
+                                    @user.FullName
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                    @if (roles.Contains("Admin"))
+                                    {
+                                        <li><a class="dropdown-item fw-bold text-primary" asp-controller="AdminPortal" asp-action="Index"><i class="fa-solid fa-gauge me-2"></i>Admin Dashboard</a></li>
+                                    }
+                                    @if (roles.Contains("User"))
+                                    {
+                                        <li><a class="dropdown-item fw-bold text-primary" asp-controller="UserDashboard" asp-action="Dashboard"><i class="fa-solid fa-gauge me-2"></i>My Dashboard</a></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="fa-solid fa-user-circle me-2"></i>View Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-3">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-bold">Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold text-dark" asp-controller="Account" asp-action="Login">User Login</a>
+                        </li>
+                        <li class="nav-item me-3">
+                            <a class="nav-link fw-bold text-dark" asp-controller="Account" asp-action="Register">User Register</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center" href="#" id="adminAuthDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-user-shield me-2"></i>Admin Portal
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                                <li>
+                                    <a class="dropdown-item py-2 fw-semibold" asp-controller="Account" asp-action="AdminLogin">
+                                        <i class="fa-solid fa-lock me-2 text-primary opacity-50"></i>Admin Login
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 fw-semibold" asp-controller="Account" asp-action="AdminRegister">
+                                        <i class="fa-solid fa-user-plus me-2 text-primary opacity-50"></i>Admin Register
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-dark text-white py-5 mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fa-solid fa-calendar-check me-2"></i>Bookly</h5>
+                    <p class="text-muted">The ultimate SaaS booking platform for professionals and businesses. Streamline your appointments today.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">Privacy Policy</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Terms of Service</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Support</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact</h5>
+                    <p class="text-muted mb-1"><i class="fa-solid fa-envelope me-2"></i> support@bookly.com</p>
+                    <p class="text-muted"><i class="fa-solid fa-phone me-2"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr class="border-secondary my-4" />
+            <div class="text-center text-muted">
+                &copy; @DateTime.Now.Year - Bookly Platform. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toasts container for TempData messages -->
+    <div class="toast-container-custom" id="toastContainer">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="toast align-items-center text-bg-success border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="d-flex">
+                <div class="toast-body">
+                  <i class="fa-solid fa-circle-check me-2"></i> @TempData["SuccessMessage"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+              </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="toast align-items-center text-bg-danger border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="d-flex">
+                <div class="toast-body">
+                  <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["ErrorMessage"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+              </div>
+            </div>
+        }
+    </div>
+
+    @await Html.PartialAsync("_ChatbotPartial")
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
+    <script>
+        // Toast auto-hide logic
+        document.addEventListener('DOMContentLoaded', function () {
+            var toasts = document.querySelectorAll('.toast');
+            toasts.forEach(function (t) {
+                setTimeout(function() {
+                    t.classList.remove('show');
+                }, 5000);
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

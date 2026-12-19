@@ -1,0 +1,168 @@
+@model IEnumerable<project.Models.Waitlist>
+@{
+    ViewData["Title"] = "Waitlist Management";
+    var grouped = Model.GroupBy(w => w.AppointmentId).ToList();
+}
+
+<div class="bg-gradient-waitlist text-white py-4 mb-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h2 class="mb-0 fw-bold"><i class="fa-solid fa-hourglass-half me-2"></i>Waitlist Management</h2>
+            <p class="mb-0 text-white-50 small">
+                @Model.Count(w => w.Status == "Waiting") waiting &nbsp;·&nbsp;
+                @Model.Count(w => w.Status == "Promoted") promoted &nbsp;·&nbsp;
+                @Model.Count() total entries
+            </p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-light fw-bold">
+            <i class="fa-solid fa-gauge me-2"></i>Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="container mb-5">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fa-solid fa-hourglass fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No waitlist entries yet.</h5>
+        </div>
+    }
+    else
+    {
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <h3 class="fw-bold text-warning mb-0">@Model.Count(w => w.Status == "Waiting")</h3>
+                    <p class="text-muted mb-0 small">Currently Waiting</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <h3 class="fw-bold text-success mb-0">@Model.Count(w => w.Status == "Promoted")</h3>
+                    <p class="text-muted mb-0 small">Auto-Promoted</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <h3 class="fw-bold text-secondary mb-0">@Model.Count(w => w.Status == "Left")</h3>
+                    <p class="text-muted mb-0 small">Left Waitlist</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <h3 class="fw-bold text-primary mb-0">@grouped.Count</h3>
+                    <p class="text-muted mb-0 small">Appointments Affected</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grouped by appointment -->
+        @foreach (var group in grouped)
+        {
+            var appt = group.First().Appointment;
+            var waitingInGroup = group.Where(w => w.Status == "Waiting").OrderBy(w => w.JoinedAt).ToList();
+            var otherInGroup   = group.Where(w => w.Status != "Waiting").OrderByDescending(w => w.JoinedAt).ToList();
+            var color = appt?.Category?.ColorHex ?? "#6366f1";
+
+            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+                <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center"
+                     style="background: linear-gradient(90deg, @(color)22, transparent); border-left: 4px solid @color;">
+                    <div>
+                        <h5 class="fw-bold mb-0">@appt?.Title</h5>
+                        <small class="text-muted">
+                            <i class="fa-regular fa-calendar me-1"></i>@appt?.Date.ToShortDateString()
+                            &nbsp;·&nbsp;
+                            <i class="fa-regular fa-clock me-1"></i>@appt?.Time.ToString("hh:mm tt")
+                            &nbsp;·&nbsp;
+                            <i class="fa-solid fa-tag me-1"></i>@appt?.Category?.Name
+                        </small>
+                    </div>
+                    <span class="badge bg-warning text-dark rounded-pill px-3">@waitingInGroup.Count waiting</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">#</th>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int pos = 1; }
+                                @foreach (var entry in waitingInGroup)
+                                {
+                                    <tr class="@(pos == 1 ? "table-warning" : "")">
+                                        <td class="ps-4">
+                                            <span class="badge rounded-circle @(pos == 1 ? "bg-warning text-dark" : "bg-light text-dark border")"
+                                                  style="width:28px;height:28px;line-height:20px;">@pos</span>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold">@entry.User?.FullName</div>
+                                            @if (pos == 1)
+                                            {
+                                                <small class="text-warning fw-bold"><i class="fa-solid fa-star me-1"></i>Next in line</small>
+                                            }
+                                        </td>
+                                        <td class="text-muted small">@entry.User?.Email</td>
+                                        <td class="text-muted small">@entry.JoinedAt.ToString("MMM dd, hh:mm tt")</td>
+                                        <td><span class="badge bg-warning text-dark">Waiting</span></td>
+                                        <td class="text-end pe-4">
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <form asp-action="PromoteFromWaitlist" asp-route-id="@entry.Id" method="post"
+                                                      onsubmit="return confirm('Promote @entry.User?.FullName to an active booking?');">
+                                                    <button type="submit" class="btn btn-sm btn-success">
+                                                        <i class="fa-solid fa-check-circle me-1"></i>Promote
+                                                    </button>
+                                                </form>
+                                                <form asp-action="AdminRemoveFromWaitlist" asp-route-id="@entry.Id" method="post"
+                                                      onsubmit="return confirm('Remove @entry.User?.FullName from waitlist?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fa-solid fa-user-minus me-1"></i>Remove
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    pos++;
+                                }
+                                @foreach (var entry in otherInGroup)
+                                {
+                                    <tr class="opacity-75">
+                                        <td class="ps-4">—</td>
+                                        <td class="fw-bold">@entry.User?.FullName</td>
+                                        <td class="text-muted small">@entry.User?.Email</td>
+                                        <td class="text-muted small">@entry.JoinedAt.ToString("MMM dd, hh:mm tt")</td>
+                                        <td>
+                                            <span class="badge @(entry.Status == "Promoted" ? "bg-success" : "bg-secondary")">
+                                                @entry.Status
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <form asp-action="AdminRemoveFromWaitlist" asp-route-id="@entry.Id" method="post"
+                                                  onsubmit="return confirm('Delete this waitlist record?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .bg-gradient-waitlist { background: linear-gradient(135deg, #451a03 0%, #92400e 100%); }
+</style>

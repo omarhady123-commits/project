@@ -1,0 +1,76 @@
+@model IEnumerable<project.Models.Category>
+@{
+    ViewData["Title"] = "Explore Categories";
+}
+
+<div class="bg-gradient-primary text-white py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">Find the Right Service for You</h1>
+        <p class="lead text-white-50 mb-0">Browse through our wide range of professional categories and book your next appointment in seconds.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Category Grid -->
+    <div class="row g-4 justify-content-center">
+        @foreach (var cat in Model)
+        {
+            var apptCount = cat.Appointments.Count;
+            var color = string.IsNullOrEmpty(cat.ColorHex) ? "#6366f1" : cat.ColorHex;
+            
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                @{
+                    var targetController = User.IsInRole("Admin") ? "AdminPortal" : "UserDashboard";
+                    var targetAction = User.IsInRole("Admin") ? "Appointments" : "Dashboard";
+                }
+                <a asp-controller="@targetController" asp-action="@targetAction" asp-route-categoryId="@cat.Id" class="text-decoration-none h-100">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 category-card transition-all">
+                        <div class="card-body p-4 text-center">
+                            <div class="category-icon-wrapper mb-4 mx-auto shadow-sm" style="background: @color; color: white;">
+                                @if (!string.IsNullOrEmpty(cat.ImagePath))
+                                {
+                                    <img src="@cat.ImagePath" alt="@cat.Name" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                                }
+                                else
+                                {
+                                    <i class="@(cat.IconClass ?? "fa-solid fa-tag") fa-2x"></i>
+                                }
+                            </div>
+                            <h4 class="fw-bold text-dark mb-2">@cat.Name</h4>
+                            <p class="text-muted small mb-3">@cat.Description</p>
+                            <div class="mt-auto">
+                                <span class="badge rounded-pill px-3 py-2" style="background: @(color)22; color: @color;">
+                                    @apptCount Active Appointments
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .category-card { border-bottom: 4px solid transparent !important; }
+    .category-card:hover { 
+        transform: translateY(-10px); 
+        box-shadow: 0 1.5rem 4rem rgba(0,0,0,0.12) !important;
+        border-bottom-color: var(--bs-primary) !important;
+    }
+    .category-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s ease;
+    }
+    .category-card:hover .category-icon-wrapper {
+        transform: scale(1.1) rotate(5deg);
+    }
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    }
+</style>

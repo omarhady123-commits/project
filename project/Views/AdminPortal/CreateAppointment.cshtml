@@ -1,0 +1,78 @@
+@model project.Models.Appointment
+@{
+    ViewData["Title"] = "Create Appointment";
+    var categories = ViewBag.Categories as IEnumerable<project.Models.Category>;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Create New Appointment</h2>
+        <a asp-action="Appointments" class="btn btn-outline-secondary fw-bold">Back to List</a>
+    </div>
+
+    <div class="card card-premium border-0 p-4">
+        <form asp-action="CreateAppointment" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label fw-bold">Title</label>
+                    <input asp-for="Title" class="form-control" required />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Category</label>
+                    <select asp-for="CategoryId" class="form-select" required>
+                        <option value="">Select Category</option>
+                        @if (categories != null)
+                        {
+                            foreach (var cat in categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Date</label>
+                    <input asp-for="Date" type="date" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Time</label>
+                    <input asp-for="Time" type="time" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Duration (Minutes)</label>
+                    <input asp-for="DurationMinutes" type="number" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Price ($)</label>
+                    <input asp-for="Price" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Max Bookings (Capacity)</label>
+                    <input asp-for="MaxBookings" type="number" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Initial Status</label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="Active">Active</option>
+                        <option value="Draft">Draft</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsAvailable" class="form-check-input" type="checkbox" checked />
+                        <label class="form-check-label fw-bold">Is Available for Booking</label>
+                    </div>
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-5 fw-bold">Create Appointment</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

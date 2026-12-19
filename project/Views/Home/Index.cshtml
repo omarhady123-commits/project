@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="hero-section">
+    <div class="container">
+        <h1 class="display-3 fw-bolder mb-4">Book Your Appointments with Ease</h1>
+        <p class="lead mb-5">Bookly is the premier platform for professionals and clients. Discover services, book slots instantly, and manage your schedule in one place.</p>
+        <div class="d-flex justify-content-center gap-3">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="AdminPortal" asp-action="Index" class="btn btn-light btn-lg px-5 py-3 fw-bold text-primary rounded-pill shadow-sm hover-elevate">Admin Dashboard</a>
+                }
+                else
+                {
+                    <a asp-controller="UserDashboard" asp-action="Dashboard" class="btn btn-light btn-lg px-5 py-3 fw-bold text-primary rounded-pill shadow-sm hover-elevate">Go to My Dashboard</a>
+                }
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Appointments" class="btn btn-light btn-lg px-5 py-3 fw-bold text-primary rounded-pill shadow-sm hover-elevate">Explore Services</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg px-5 py-3 fw-bold rounded-pill border-2 hover-elevate">Get Started Free</a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-dark mb-3">Why Choose Bookly?</h2>
+        <p class="text-muted mx-auto" style="max-width: 600px;">We provide a seamless booking experience for both businesses and customers.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card card-premium h-100 text-center p-4">
+                <div class="card-body">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex p-3 mb-4">
+                        <i class="fa-solid fa-bolt text-primary fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Instant Booking</h4>
+                    <p class="text-muted">No more waiting. See real-time availability and book your slot instantly with our fast platform.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-premium h-100 text-center p-4">
+                <div class="card-body">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-3 mb-4">
+                        <i class="fa-solid fa-shield-halved text-success fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Secure & Reliable</h4>
+                    <p class="text-muted">Your data is safe with us. We use enterprise-grade security to ensure your bookings are secure.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-premium h-100 text-center p-4">
+                <div class="card-body">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex p-3 mb-4">
+                        <i class="fa-solid fa-chart-line text-warning fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Manage Everything</h4>
+                    <p class="text-muted">Powerful dashboard to track your bookings, history, and get notifications on the go.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-5">Join Thousands of Happy Users</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card card-premium border-0 p-4">
+                    <i class="fa-solid fa-quote-left fa-3x text-primary opacity-25 mb-3"></i>
+                    <p class="fs-4 fst-italic">"Bookly completely transformed how we manage our consulting sessions. The UI is gorgeous and our clients love the seamless booking experience."</p>
+                    <div class="mt-4">
+                        <h6 class="fw-bold mb-0">Sarah Jenkins</h6>
+                        <small class="text-muted">CEO at TechConsult</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
